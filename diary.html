@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Diary — Write</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Caveat:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --night-top: #12152B;
+    --night-bottom: #1F2547;
+    --night-deep: #0B0D1C;
+    --parchment: #F2E7CC;
+    --parchment-shadow: #DECBA0;
+    --parchment-line: rgba(120,95,50,0.14);
+    --cover-a: #2E3454;
+    --cover-b: #1E2340;
+    --ink: #2B2E4A;
+    --ink-soft: #55597A;
+    --rose: #C4707A;
+    --rose-deep: #9E4E58;
+    --gold: #C9A227;
+    --gold-bright: #E6C25C;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-hand: 'Caveat', cursive;
+    --font-ui: 'Inter', sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0; min-height:100%;
+    background: radial-gradient(ellipse at 50% 0%, var(--night-bottom) 0%, var(--night-top) 55%, var(--night-deep) 100%);
+    font-family: var(--font-ui);
+    color: var(--parchment);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  a{ color: inherit; }
+
+  /* ---------- Top bar ---------- */
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.6rem;
+    flex-wrap: wrap;
+  }
+
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    text-decoration:none;
+    font-size:.85rem;
+    letter-spacing:.06em;
+    text-transform: uppercase;
+    color:#B9B6D9;
+    opacity:.85;
+    transition: opacity .2s ease;
+  }
+  .back-link:hover{ opacity: 1; }
+
+  .title-block{
+    text-align:center;
+    flex: 1 1 auto;
+  }
+  .title-block h1{
+    margin:0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight:500;
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+  }
+  .title-block span{
+    display:block;
+    font-family: var(--font-hand);
+    font-size: 1rem;
+    color: var(--rose);
+    margin-top: -2px;
+  }
+
+  .save-state{
+    font-size: .78rem;
+    letter-spacing: .05em;
+    color: #A9A6C8;
+    min-width: 90px;
+    text-align:right;
+  }
+  .save-state.saved{ color: var(--gold-bright); }
+  .save-state.error{ color: var(--rose); }
+
+  /* ---------- Toolbar ---------- */
+
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+    padding: .6rem 1.6rem 1.2rem;
+  }
+
+  .control{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    font-size:.8rem;
+    color:#C7C4E0;
+    letter-spacing:.03em;
+  }
+
+  .control label{ text-transform: uppercase; font-size:.7rem; letter-spacing:.08em; color:#8E8BB3; }
+
+  .control select, .control input[type="color"]{
+    font-family: var(--font-ui);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--parchment);
+    border-radius: 6px;
+    padding: .35rem .5rem;
+    font-size: .85rem;
+  }
+
+  .control input[type="color"]{
+    width: 34px; height: 30px; padding: 2px;
+    cursor: pointer;
+  }
+
+  .control select:focus-visible, .control input:focus-visible{
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 2px;
+  }
+
+  .active-hint{
+    font-size:.72rem;
+    color: #8E8BB3;
+    letter-spacing:.05em;
+  }
+  .active-hint b{ color: var(--gold-bright); font-weight:600; }
+
+  /* ---------- Book stage ---------- */
+
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 0 1rem 2.4rem;
+  }
+
+  .spread-wrap{
+    perspective: 2400px;
+    width: 100%;
+    max-width: 920px;
+  }
+
+  .spread{
+    position: relative;
+    display:flex;
+    width: 100%;
+    min-height: 460px;
+    border-radius: 8px;
+    overflow:hidden;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    transform-style: preserve-3d;
+    transition: transform .5s ease, opacity .5s ease;
+  }
+
+  .spread.flip-out{ transform: rotateY(8deg) scale(.97); opacity: .35; }
+
+  .page{
+    position:relative;
+    flex: 1 1 50%;
+    background: linear-gradient(160deg, var(--parchment), var(--parchment-shadow));
+    padding: 2.2rem 2.2rem 1.4rem;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .page.my{ border-right: 2px solid rgba(43,46,74,0.18); }
+
+  .page-label{
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15rem;
+    color: var(--ink);
+    margin-bottom: .8rem;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+  }
+
+  .page-label .dot{
+    width:8px; height:8px; border-radius:50%;
+    background: var(--rose);
+  }
+  .page.partner .page-label .dot{ background: var(--gold); }
+
+  .writing-area{
+    flex: 1 1 auto;
+    outline: none;
+    line-height: 1.6;
+    color: var(--ink);
+    font-family: Georgia, serif;
+    font-size: 18px;
+    overflow-y: auto;
+    caret-color: var(--rose-deep);
+  }
+
+  .writing-area:empty::before{
+    content: attr(data-placeholder);
+    color: var(--ink-soft);
+    opacity: .55;
+    font-style: italic;
+  }
+
+  .writing-area.focused-ring{
+    box-shadow: inset 0 0 0 2px rgba(196,112,122,0.35);
+    border-radius: 4px;
+  }
+
+  .writing-area[contenteditable="false"]{
+    cursor: default;
+    opacity: .55;
+  }
+
+  .loading-overlay{
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap: .8rem;
+    background: rgba(11,13,28,0.55);
+    backdrop-filter: blur(2px);
+    color: var(--parchment);
+    font-family: var(--font-ui);
+    font-size: .85rem;
+    letter-spacing: .04em;
+    transition: opacity .4s ease;
+  }
+  .loading-overlay.hidden{
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .spinner{
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 3px solid rgba(242,231,204,0.25);
+    border-top-color: var(--gold-bright);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .page-footer{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    margin-top: .8rem;
+    padding-top:.6rem;
+    border-top: 1px dashed var(--parchment-line);
+  }
+
+  .clear-btn{
+    background:none;
+    border:none;
+    font-family: var(--font-ui);
+    font-size: .72rem;
+    letter-spacing:.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor:pointer;
+    padding: 0;
+  }
+  .clear-btn:hover{ color: var(--rose-deep); }
+
+  .char-count{
+    font-size:.7rem;
+    color: var(--ink-soft);
+    opacity:.7;
+  }
+
+  /* ---------- Bottom nav ---------- */
+
+  .bottom-nav{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 1.4rem;
+    margin-top: 1.6rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--parchment);
+    font-family: var(--font-ui);
+    font-size: .85rem;
+    padding: .6rem 1.1rem;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: background .2s ease, transform .15s ease;
+    display:flex;
+    align-items:center;
+    gap:.4rem;
+  }
+  .nav-btn:hover:not(:disabled){ background: rgba(255,255,255,0.12); transform: translateY(-1px); }
+  .nav-btn:disabled{ opacity:.3; cursor:default; }
+  .nav-btn:focus-visible{ outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+  .entry-indicator{
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--gold-bright);
+    min-width: 130px;
+    text-align:center;
+  }
+
+  .add-entry-btn{
+    background: radial-gradient(circle at 35% 30%, var(--rose), var(--rose-deep) 70%);
+    border:none;
+    color: var(--parchment);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: .95rem;
+    padding: .65rem 1.3rem;
+    border-radius: 999px;
+    cursor:pointer;
+    box-shadow: 0 6px 16px rgba(158,78,88,0.4);
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .add-entry-btn:hover{ transform: translateY(-1px); box-shadow: 0 8px 20px rgba(158,78,88,0.55); }
+  .add-entry-btn:focus-visible{ outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+  @media (max-width: 720px){
+    .spread{ flex-direction: column; min-height: unset; }
+    .page.my{ border-right:none; border-bottom: 2px solid rgba(43,46,74,0.18); }
+    .page{ padding: 1.6rem 1.4rem 1.2rem; }
+    .writing-area{ min-height: 160px; }
+  }
+
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <a class="back-link" href="index.html">&larr; Close diary</a>
+    <div class="title-block">
+      <h1>Our Diary</h1>
+      <span>Two hearts &middot; one story</span>
+    </div>
+    <div class="save-state" id="saveState">All caught up</div>
+  </div>
+
+  <div class="toolbar">
+    <div class="control">
+      <label for="colorPicker">Color</label>
+      <input type="color" id="colorPicker" value="#2b2e4a">
+    </div>
+    <div class="control">
+      <label for="sizeSelect">Size</label>
+      <select id="sizeSelect">
+        <option value="14">Small</option>
+        <option value="18" selected>Medium</option>
+        <option value="24">Large</option>
+        <option value="30">Extra Large</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="fontSelect">Font</label>
+      <select id="fontSelect">
+        <option value="Arial, sans-serif">Arial</option>
+        <option value="Georgia, serif" selected>Georgia</option>
+        <option value="'Times New Roman', serif">Times New Roman</option>
+        <option value="cursive">Cursive</option>
+        <option value="'Caveat', cursive">Handwriting Style</option>
+      </select>
+    </div>
+    <div class="active-hint">Styling <b id="activePageLabel">My Page</b></div>
+  </div>
+
+  <div class="stage">
+    <div class="spread-wrap">
+      <div class="spread" id="spread">
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <span>Opening your diary&hellip;</span>
+        </div>
+        <div class="page my">
+          <div class="page-label"><span class="dot"></span> My Page</div>
+          <div class="writing-area" id="myPage" contenteditable="false" data-placeholder="Write to your partner..." spellcheck="true" aria-label="My diary page, editable text area"></div>
+          <div class="page-footer">
+            <button class="clear-btn" data-target="my">Clear</button>
+            <span class="char-count" id="myCount">0 characters</span>
+          </div>
+        </div>
+        <div class="page partner">
+          <div class="page-label"><span class="dot"></span> Partner's Page</div>
+          <div class="writing-area" id="partnerPage" contenteditable="false" data-placeholder="Write to your partner..." spellcheck="true" aria-label="Partner's diary page, editable text area"></div>
+          <div class="page-footer">
+            <button class="clear-btn" data-target="partner">Clear</button>
+            <span class="char-count" id="partnerCount">0 characters</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn" id="prevBtn" disabled aria-label="Go to previous entry">&larr; Previous</button>
+      <span class="entry-indicator" id="entryIndicator">Loading&hellip;</span>
+      <button class="nav-btn" id="nextBtn" disabled aria-label="Go to next entry">Next &rarr;</button>
+      <button class="add-entry-btn" id="addEntryBtn" disabled aria-label="Create a new diary entry">+ New Entry</button>
+      <button class="nav-btn" id="deleteEntryBtn" disabled title="Delete this entry" aria-label="Delete current entry">Delete Entry</button>
+    </div>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, doc, updateDoc, deleteDoc,
+    onSnapshot, query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD4xkzIH2s5u9-TU9uerd_JKGgQ871odLM",
+    authDomain: "our-diary-f69a6.firebaseapp.com",
+    projectId: "our-diary-f69a6",
+    storageBucket: "our-diary-f69a6.firebasestorage.app",
+    messagingSenderId: "211322781716",
+    appId: "1:211322781716:web:bc320cd2fa4c2035bfa701",
+    measurementId: "G-K1PXBMGTPX"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const entriesCol = collection(db, 'entries');
+  const entriesQuery = query(entriesCol, orderBy('createdAt'));
+
+  function blankPageState(){
+    return { html: '', color: '#2b2e4a', size: '18', font: "Georgia, serif" };
+  }
+
+  let entries = [];      // [{ id, my, partner }]
+  let current = 0;
+  let activeSide = 'my'; // 'my' | 'partner'
+  let hasLoaded = false;
+  let creatingFirstEntry = false;
+
+  const myPageEl = document.getElementById('myPage');
+  const partnerPageEl = document.getElementById('partnerPage');
+  const myCount = document.getElementById('myCount');
+  const partnerCount = document.getElementById('partnerCount');
+  const spreadEl = document.getElementById('spread');
+  const entryIndicator = document.getElementById('entryIndicator');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const addEntryBtn = document.getElementById('addEntryBtn');
+  const deleteEntryBtn = document.getElementById('deleteEntryBtn');
+  const colorPicker = document.getElementById('colorPicker');
+  const sizeSelect = document.getElementById('sizeSelect');
+  const fontSelect = document.getElementById('fontSelect');
+  const activePageLabel = document.getElementById('activePageLabel');
+  const saveState = document.getElementById('saveState');
+  const loadingOverlay = document.getElementById('loadingOverlay');
+
+  function applyStyle(el, state){
+    el.style.color = state.color;
+    el.style.fontSize = state.size + 'px';
+    el.style.fontFamily = state.font;
+  }
+
+  function pageEl(side){ return side === 'my' ? myPageEl : partnerPageEl; }
+  function countEl(side){ return side === 'my' ? myCount : partnerCount; }
+
+  function updateCharCount(side){
+    const text = pageEl(side).innerText.trim();
+    countEl(side).textContent = (text.length) + ' characters';
+  }
+
+  function render(){
+    if(!entries.length) return;
+    if(current > entries.length - 1) current = entries.length - 1;
+    const entry = entries[current];
+    myPageEl.innerHTML = entry.my.html;
+    partnerPageEl.innerHTML = entry.partner.html;
+    applyStyle(myPageEl, entry.my);
+    applyStyle(partnerPageEl, entry.partner);
+    updateCharCount('my');
+    updateCharCount('partner');
+    entryIndicator.textContent = `Entry ${current + 1} of ${entries.length}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === entries.length - 1;
+    deleteEntryBtn.disabled = entries.length <= 1;
+    syncToolbarToActive();
+  }
+
+  function syncToolbarToActive(){
+    const state = entries[current][activeSide];
+    colorPicker.value = state.color;
+    sizeSelect.value = state.size;
+    fontSelect.value = state.font;
+    activePageLabel.textContent = activeSide === 'my' ? 'My Page' : "Partner's Page";
+    myPageEl.classList.toggle('focused-ring', activeSide === 'my');
+    partnerPageEl.classList.toggle('focused-ring', activeSide === 'partner');
+  }
+
+  function markSaving(){
+    saveState.textContent = 'Saving...';
+    saveState.classList.remove('saved', 'error');
+  }
+  function markSaved(){
+    saveState.textContent = 'Saved to the cloud';
+    saveState.classList.add('saved');
+    saveState.classList.remove('error');
+  }
+  function markError(){
+    saveState.textContent = "Couldn't save — check Firestore rules";
+    saveState.classList.add('error');
+    saveState.classList.remove('saved');
+  }
+
+  // ---- live sync from Firestore ----
+  onSnapshot(entriesQuery, (snap) => {
+    if(snap.empty && !creatingFirstEntry && hasLoaded === false){
+      creatingFirstEntry = true;
+      addDoc(entriesCol, {
+        my: blankPageState(),
+        partner: blankPageState(),
+        createdAt: serverTimestamp()
+      }).catch(() => markError());
+      return;
+    }
+
+    const activeEl = document.activeElement;
+    const editingId = entries[current] ? entries[current].id : null;
+
+    entries = snap.docs.map(d => {
+      const data = d.data();
+      return { id: d.id, my: data.my || blankPageState(), partner: data.partner || blankPageState() };
+    });
+
+    hasLoaded = true;
+
+    if(loadingOverlay && !loadingOverlay.classList.contains('hidden')){
+      loadingOverlay.classList.add('hidden');
+      myPageEl.setAttribute('contenteditable', 'true');
+      partnerPageEl.setAttribute('contenteditable', 'true');
+      addEntryBtn.disabled = false;
+    }
+
+    // keep viewing the same entry across snapshot refreshes when possible
+    if(editingId){
+      const sameIndex = entries.findIndex(e => e.id === editingId);
+      if(sameIndex !== -1) current = sameIndex;
+    }
+
+    // don't clobber whichever side the person is actively typing into
+    const skipMy = activeEl === myPageEl;
+    const skipPartner = activeEl === partnerPageEl;
+
+    if(!entries.length){ return; }
+    if(current > entries.length - 1) current = entries.length - 1;
+    const entry = entries[current];
+
+    if(!skipMy){ myPageEl.innerHTML = entry.my.html; applyStyle(myPageEl, entry.my); updateCharCount('my'); }
+    if(!skipPartner){ partnerPageEl.innerHTML = entry.partner.html; applyStyle(partnerPageEl, entry.partner); updateCharCount('partner'); }
+
+    entryIndicator.textContent = `Entry ${current + 1} of ${entries.length}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === entries.length - 1;
+    deleteEntryBtn.disabled = entries.length <= 1;
+    if(!skipMy && !skipPartner) syncToolbarToActive();
+  }, () => markError());
+
+  function saveField(side){
+    const entryId = entries[current].id;
+    markSaving();
+    updateDoc(doc(db, 'entries', entryId), { [side]: entries[current][side] })
+      .then(markSaved)
+      .catch(markError);
+  }
+
+  // ---- writing ----
+  let debounceTimers = {};
+  [ ['my', myPageEl], ['partner', partnerPageEl] ].forEach(([side, el]) => {
+    el.addEventListener('focus', () => { activeSide = side; syncToolbarToActive(); });
+    el.addEventListener('input', () => {
+      entries[current][side].html = el.innerHTML;
+      updateCharCount(side);
+      clearTimeout(debounceTimers[side]);
+      debounceTimers[side] = setTimeout(() => saveField(side), 500);
+    });
+  });
+
+  document.querySelectorAll('.clear-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(!hasLoaded || !entries[current]) return;
+      const side = btn.dataset.target;
+      const hasText = pageEl(side).innerText.trim().length > 0;
+      if(hasText && !confirm('Clear this page? This cannot be undone.')) return;
+      pageEl(side).innerHTML = '';
+      entries[current][side].html = '';
+      updateCharCount(side);
+      saveField(side);
+      pageEl(side).focus();
+    });
+  });
+
+  // ---- text customization ----
+  colorPicker.addEventListener('input', () => {
+    entries[current][activeSide].color = colorPicker.value;
+    applyStyle(pageEl(activeSide), entries[current][activeSide]);
+    saveField(activeSide);
+  });
+  sizeSelect.addEventListener('change', () => {
+    entries[current][activeSide].size = sizeSelect.value;
+    applyStyle(pageEl(activeSide), entries[current][activeSide]);
+    saveField(activeSide);
+  });
+  fontSelect.addEventListener('change', () => {
+    entries[current][activeSide].font = fontSelect.value;
+    applyStyle(pageEl(activeSide), entries[current][activeSide]);
+    saveField(activeSide);
+  });
+
+  // ---- navigation with a light page-flip transition ----
+  function goTo(index){
+    if(index < 0 || index >= entries.length || index === current) return;
+    spreadEl.classList.add('flip-out');
+    setTimeout(() => {
+      current = index;
+      render();
+      spreadEl.classList.remove('flip-out');
+    }, 260);
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  addEntryBtn.addEventListener('click', () => {
+    if(!hasLoaded) return;
+    addEntryBtn.disabled = true;
+    addDoc(entriesCol, {
+      my: blankPageState(),
+      partner: blankPageState(),
+      createdAt: serverTimestamp()
+    }).then(() => {
+      current = entries.length; // will resolve to the new last entry on next snapshot
+    }).catch(markError)
+      .finally(() => { addEntryBtn.disabled = false; });
+  });
+
+  deleteEntryBtn.addEventListener('click', () => {
+    if(entries.length <= 1) return;
+    const ok = confirm('Delete this entry? This cannot be undone.');
+    if(!ok) return;
+    const idToDelete = entries[current].id;
+    const fallback = Math.max(0, current - 1);
+    deleteDoc(doc(db, 'entries', idToDelete)).then(() => {
+      current = fallback;
+    }).catch(markError);
+  });
+</script>
+
+</body>
+</html>
