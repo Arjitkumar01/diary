@@ -414,7 +414,7 @@
         </div>
         <div class="page my">
           <div class="day-heading" id="myDayHeading">Day 1</div>
-          <div class="page-label"><span class="dot"></span> My Page</div>
+          <div class="page-label"><span class="dot"></span> Ishu's Page</div>
           <div class="writing-area" id="myPage" contenteditable="false" data-placeholder="Write to your partner..." spellcheck="true" aria-label="My diary page, editable text area"></div>
           <div class="page-footer">
             <button class="clear-btn" data-target="my">Clear</button>
@@ -423,7 +423,7 @@
         </div>
         <div class="page partner">
           <div class="day-heading" id="partnerDayHeading">Day 1</div>
-          <div class="page-label"><span class="dot"></span> Partner's Page</div>
+          <div class="page-label"><span class="dot"></span> Abhi's Page</div>
           <div class="writing-area" id="partnerPage" contenteditable="false" data-placeholder="Write to your partner..." spellcheck="true" aria-label="Partner's diary page, editable text area"></div>
           <div class="page-footer">
             <button class="clear-btn" data-target="partner">Clear</button>
@@ -536,7 +536,7 @@
     colorPicker.value = state.color;
     sizeSelect.value = state.size;
     fontSelect.value = state.font;
-    activePageLabel.textContent = activeSide === 'my' ? 'My Page' : "Partner's Page";
+    activePageLabel.textContent = activeSide === 'my' ? "Ishu's Page" : "Abhi's Page";
     myPageEl.classList.toggle('focused-ring', activeSide === 'my');
     partnerPageEl.classList.toggle('focused-ring', activeSide === 'partner');
   }
