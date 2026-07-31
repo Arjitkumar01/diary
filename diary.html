@@ -187,6 +187,18 @@
 
   .page.my{ border-right: 2px solid rgba(43,46,74,0.18); }
 
+  .day-heading{
+    font-family: var(--font-ui);
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--rose-deep);
+    opacity: .75;
+    margin-bottom: .25rem;
+  }
+  .page.partner .day-heading{ color: var(--gold); }
+
   .page-label{
     font-family: var(--font-display);
     font-style: italic;
@@ -401,6 +413,7 @@
           <span>Opening your diary&hellip;</span>
         </div>
         <div class="page my">
+          <div class="day-heading" id="myDayHeading">Day 1</div>
           <div class="page-label"><span class="dot"></span> My Page</div>
           <div class="writing-area" id="myPage" contenteditable="false" data-placeholder="Write to your partner..." spellcheck="true" aria-label="My diary page, editable text area"></div>
           <div class="page-footer">
@@ -409,6 +422,7 @@
           </div>
         </div>
         <div class="page partner">
+          <div class="day-heading" id="partnerDayHeading">Day 1</div>
           <div class="page-label"><span class="dot"></span> Partner's Page</div>
           <div class="writing-area" id="partnerPage" contenteditable="false" data-placeholder="Write to your partner..." spellcheck="true" aria-label="Partner's diary page, editable text area"></div>
           <div class="page-footer">
@@ -476,6 +490,8 @@
   const activePageLabel = document.getElementById('activePageLabel');
   const saveState = document.getElementById('saveState');
   const loadingOverlay = document.getElementById('loadingOverlay');
+  const myDayHeading = document.getElementById('myDayHeading');
+  const partnerDayHeading = document.getElementById('partnerDayHeading');
 
   function applyStyle(el, state){
     el.style.color = state.color;
@@ -491,6 +507,12 @@
     countEl(side).textContent = (text.length) + ' characters';
   }
 
+  function updateDayHeadings(){
+    const dayLabel = `Day ${current + 1}`;
+    myDayHeading.textContent = dayLabel;
+    partnerDayHeading.textContent = dayLabel;
+  }
+
   function render(){
     if(!entries.length) return;
     if(current > entries.length - 1) current = entries.length - 1;
@@ -502,6 +524,7 @@
     updateCharCount('my');
     updateCharCount('partner');
     entryIndicator.textContent = `Entry ${current + 1} of ${entries.length}`;
+    updateDayHeadings();
     prevBtn.disabled = current === 0;
     nextBtn.disabled = current === entries.length - 1;
     deleteEntryBtn.disabled = entries.length <= 1;
@@ -580,6 +603,7 @@
     if(!skipPartner){ partnerPageEl.innerHTML = entry.partner.html; applyStyle(partnerPageEl, entry.partner); updateCharCount('partner'); }
 
     entryIndicator.textContent = `Entry ${current + 1} of ${entries.length}`;
+    updateDayHeadings();
     prevBtn.disabled = current === 0;
     nextBtn.disabled = current === entries.length - 1;
     deleteEntryBtn.disabled = entries.length <= 1;
